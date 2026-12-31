@@ -1,6 +1,12 @@
 (() => {
   const $ = (id) => document.getElementById(id);
-  if (!window.supabase || !window.AURA_SUPABASE_URL || !window.AURA_SUPABASE_PUBLISHABLE_KEY) return;
+  if (!window.supabase || !window.AURA_SUPABASE_URL || !window.AURA_SUPABASE_PUBLISHABLE_KEY) {
+    setTimeout(() => {
+      const message = document.getElementById('login-message');
+      if (message) { message.textContent = 'تعذر تحميل إعدادات Supabase.'; message.className = 'form-message error'; }
+    });
+    return;
+  }
   const db = window.supabase.createClient(window.AURA_SUPABASE_URL, window.AURA_SUPABASE_PUBLISHABLE_KEY);
   const loginPanel = $('login-panel'), dashboard = $('dashboard');
   const loginMessage = $('login-message'), uploadMessage = $('upload-message');

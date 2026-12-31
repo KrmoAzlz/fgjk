@@ -2,7 +2,11 @@
   const status = document.getElementById('release-status');
   const versionLabel = document.getElementById('release-version');
   const button = document.getElementById('download-button');
-  if (!status || !button || !window.supabase || !window.AURA_SUPABASE_URL || !window.AURA_SUPABASE_PUBLISHABLE_KEY) return;
+  if (!status || !button) return;
+  if (!window.supabase || !window.AURA_SUPABASE_URL || !window.AURA_SUPABASE_PUBLISHABLE_KEY) {
+    status.textContent = 'تعذر تحميل إعدادات التنزيل. تواصل معنا عبر Discord.';
+    return;
+  }
 
   const client = window.supabase.createClient(window.AURA_SUPABASE_URL, window.AURA_SUPABASE_PUBLISHABLE_KEY);
   let release = null;

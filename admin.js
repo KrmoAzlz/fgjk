@@ -29,6 +29,12 @@
 
   const escapeText = (value) => String(value ?? '');
 
+  // استخراج اسم الملف الأصلي من مسار التخزين
+  function getOriginalFileName(filePath) {
+    const storedName = String(filePath || '').split('/').pop();
+    return storedName.replace(/^\d+-/, '');
+  }
+
   let currentUser = null;
 
   // التحقق من صلاحية المدير
@@ -52,8 +58,6 @@
     }
 
     if (!data) {
-      console.error('AURA: User is not registered as an admin.');
-
       setMessage(
         loginMessage,
         'الحساب غير موجود في قائمة مديري AURA.',
@@ -93,7 +97,6 @@
 
       if (!ok) {
         await db.auth.signOut();
-
         loginPanel.hidden = false;
         dashboard.hidden = true;
       }
@@ -306,7 +309,8 @@
 
     if (error) {
       console.error('AURA Load Releases Error:', error);
-      list.textContent = `تعذر تحميل الإصدارات: ${error.message}`;
+      list.textContent =
+        `تعذر تحميل الإصدارات: ${error.message}`;
       return;
     }
 
@@ -326,9 +330,12 @@
       const title = document.createElement('strong');
       title.textContent = `AURA ${escapeText(r.version)}`;
 
+      // عرض اسم الملف فقط دون مسار التخزين أو الرقم التلقائي
+      const originalFileName = getOriginalFileName(r.file_path);
+
       const meta = document.createElement('small');
       meta.textContent =
-        `${new Date(r.created_at).toLocaleString('ar')} · ${escapeText(r.file_path)}`;
+        `${new Date(r.created_at).toLocaleString('ar')} · ${originalFileName}`;
 
       const notes = document.createElement('div');
       notes.className = 'release-notes';
@@ -364,9 +371,7 @@
       });
 
       actions.append(toggle, remove);
-
       item.append(info, status, actions);
-
       list.append(item);
     });
   }

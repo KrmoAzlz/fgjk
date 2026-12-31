@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#09090f">
+  <title>إدارة AURA</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body">
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <main class="admin-shell">
+    <header class="admin-top"><a class="brand" href="index.html"><span class="brand-mark">A</span><span>AURA</span></a><span class="admin-tag">ADMIN CONSOLE</span><a class="admin-back" href="index.html">العودة للموقع ↗</a></header>
+    <section class="admin-intro"><div class="eyebrow"><span class="pulse"></span> PRIVATE CONTROL PANEL</div><h1>إدارة إصدارات <span>AURA.</span></h1><p>ارفع نسخة Windows، أضف ملاحظات التحديث، ثم انشرها لتظهر تلقائيًا على الموقع.</p></section>
+    <section id="login-panel" class="admin-card login-card">
+      <div class="card-heading"><div><div class="eyebrow">SECURE ACCESS</div><h2>تسجيل دخول المدير</h2></div><span class="lock-icon">⌑</span></div>
+      <form id="login-form" class="admin-form">
+        <label>البريد الإلكتروني<input id="email" type="email" autocomplete="username" required placeholder="admin@example.com"></label>
+        <label>كلمة المرور<input id="password" type="password" autocomplete="current-password" required placeholder="••••••••••••"></label>
+        <button class="button primary admin-submit" type="submit">تسجيل الدخول <span>↗</span></button>
+        <p id="login-message" class="form-message" role="status"></p>
+      </form>
+    </section>
+    <section id="dashboard" hidden>
+      <div class="admin-welcome"><div><span class="eyebrow">CONTROL CENTER</span><h2>لوحة الإصدارات</h2><p id="admin-email"></p></div><button id="logout-button" class="button secondary">تسجيل الخروج</button></div>
+      <div class="admin-card upload-card">
+        <div class="card-heading"><div><div class="eyebrow">NEW RELEASE</div><h2>رفع إصدار جديد</h2></div><span class="upload-icon">↑</span></div>
+        <form id="release-form" class="admin-form">
+          <div class="admin-fields"><label>رقم الإصدار<input id="version" type="text" required maxlength="32" placeholder="مثال: 1.2.0"></label><label>ملف البرنامج (.EXE أو .ZIP)<input id="release-file" type="file" accept=".exe,.zip,application/zip,application/x-msdownload" required></label></div>
+          <label>ملاحظات التحديث<textarea id="notes" rows="4" maxlength="2000" placeholder="اكتب أهم التعديلات والتحسينات..."></textarea></label>
+          <label class="publish-check"><input id="publish-now" type="checkbox" checked><span>نشر هذا الإصدار فور اكتمال الرفع (سيحل محل الإصدار الحالي)</span></label>
+          <div class="upload-limit">الحد الأقصى للملف: 50 MB. الأنواع المدعومة: EXE وZIP.</div>
+          <button id="upload-button" class="button primary admin-submit" type="submit">رفع وحفظ الإصدار <span>↑</span></button>
+          <p id="upload-message" class="form-message" role="status"></p>
+        </form>
+      </div>
+      <div class="admin-card releases-card"><div class="card-heading"><div><div class="eyebrow">RELEASE HISTORY</div><h2>الإصدارات السابقة</h2></div><button id="refresh-button" class="refresh-button" type="button">تحديث القائمة ↻</button></div><div id="release-list" class="release-list"><p class="muted">جارٍ تحميل الإصدارات...</p></div></div>
+    </section>
+    <footer class="admin-footer">AURA ADMIN · الوصول مخصص للمشرفين المعتمدين فقط</footer>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="admin.js"></script>
+</body></html>

@@ -21,25 +21,29 @@
   const loginMessage = $('login-message');
   const uploadMessage = $('upload-message');
 
-  const setMessage = (el, message, type = '') => {
+  let currentUser = null;
+
+  function setMessage(el, message, type = '') {
     if (!el) return;
     el.textContent = message;
     el.className = `form-message ${type}`;
-  };
-
-  const escapeText = (value) => String(value ?? '');
-
-  // استخراج اسم الملف وتنظيفه للعرض
-  function getOriginalFileName(filePath) {
-    const storedName = String(filePath || '').split('/').pop();
-
-    return storedName
-      .replace(/^\d+-/, '')
-      .replace(/\s*\(\d+\)(?=\.[^.]+$)/, '')
-      .replace(/\.[^.]+$/, '');
   }
 
-  let currentUser = null;
+  // تنظيف اسم الملف للعرض فقط
+  function getOriginalFileName(filePath) {
+    let name = String(filePath || '').split('/').pop();
+
+    // إزالة الرقم الزمني في بداية الاسم
+    name = name.replace(/^\d+-/, '');
+
+    // إزالة أرقام النسخ مثل (1) و(2)
+    name = name.replace(/\s*\(\d+\)/g, '');
+
+    // إزالة امتداد الملف
+    name = name.replace(/\.[^.]+$/, '');
+
+    return name.trim();
+  }
 
   // التحقق من صلاحية المدير
   async function verifyAdmin(user) {
@@ -83,7 +87,7 @@
     return true;
   }
 
-  // فحص الجلسة عند فتح لوحة الإدارة
+  // فحص الجلسة
   async function boot() {
     const {
       data: { session },
@@ -91,7 +95,6 @@
     } = await db.auth.getSession();
 
     if (error) {
-      console.error('AURA Session Error:', error);
       setMessage(loginMessage, error.message, 'error');
       return;
     }
@@ -119,14 +122,11 @@
     });
 
     if (error) {
-      console.error('AURA Login Error:', error);
-
       setMessage(
         loginMessage,
         `تعذر تسجيل الدخول: ${error.message}`,
         'error'
       );
-
       return;
     }
 
@@ -135,7 +135,6 @@
     if (!ok) {
       await db.auth.signOut();
       currentUser = null;
-
       loginPanel.hidden = false;
       dashboard.hidden = true;
     }
@@ -146,7 +145,6 @@
     await db.auth.signOut();
 
     currentUser = null;
-
     dashboard.hidden = true;
     loginPanel.hidden = false;
 
@@ -165,20 +163,12 @@
     if (!file || !version) return;
 
     if (!/\.(exe|zip)$/i.test(file.name)) {
-      setMessage(
-        uploadMessage,
-        'اختر ملف EXE أو ZIP فقط.',
-        'error'
-      );
+      setMessage(uploadMessage, 'اختر ملف EXE أو ZIP فقط.', 'error');
       return;
     }
 
     if (file.size > 50 * 1024 * 1024) {
-      setMessage(
-        uploadMessage,
-        'حجم الملف يتجاوز 50 MB.',
-        'error'
-      );
+      setMessage(uploadMessage, 'حجم الملف يتجاوز 50 MB.', 'error');
       return;
     }
 
@@ -195,10 +185,7 @@
     button.disabled = true;
     button.textContent = 'جارٍ رفع الملف...';
 
-    setMessage(
-      uploadMessage,
-      'يتم رفع الملف إلى التخزين الخاص...'
-    );
+    setMessage(uploadMessage, 'يتم رفع الملف إلى التخزين الخاص...');
 
     const { error: storageError } = await db
       .storage
@@ -220,7 +207,6 @@
 
       button.disabled = false;
       button.innerHTML = 'رفع وحفظ الإصدار <span>↑</span>';
-
       return;
     }
 
@@ -239,20 +225,18 @@
       .single();
 
     if (insertError) {
-      await db
-        .storage
+      await db.storage
         .from('aura-releases')
         .remove([path]);
 
       setMessage(
         uploadMessage,
-        `تم رفع الملف لكن تعذر حفظ بيانات الإصدار: ${insertError.message}`,
+        `تعذر حفظ بيانات الإصدار: ${insertError.message}`,
         'error'
       );
 
       button.disabled = false;
       button.innerHTML = 'رفع وحفظ الإصدار <span>↑</span>';
-
       return;
     }
 
@@ -270,13 +254,13 @@
       if (unpublishError || publishError) {
         setMessage(
           uploadMessage,
-          'تم رفع الإصدار، لكن تعذر إتمام النشر. راجع القائمة وحاول النشر يدويًا.',
+          'تم رفع الإصدار، لكن تعذر إتمام النشر.',
           'error'
         );
       } else {
         setMessage(
           uploadMessage,
-          'تم رفع الإصدار ونشره. زر التنزيل بالموقع سيعرض النسخة الجديدة.',
+          'تم رفع الإصدار ونشره بنجاح.',
           'success'
         );
       }
@@ -297,30 +281,25 @@
     button.innerHTML = 'رفع وحفظ الإصدار <span>↑</span>';
   });
 
-  // تحميل قائمة الإصدارات
+  // تحميل الإصدارات
   async function loadReleases() {
     const list = $('release-list');
 
     list.replaceChildren();
 
-    const {
-      data,
-      error
-    } = await db
+    const { data, error } = await db
       .from('aura_releases')
       .select('id,version,file_path,notes,published,created_at')
       .order('created_at', { ascending: false });
 
     if (error) {
       console.error('AURA Load Releases Error:', error);
-      list.textContent =
-        `تعذر تحميل الإصدارات: ${error.message}`;
+      list.textContent = `تعذر تحميل الإصدارات: ${error.message}`;
       return;
     }
 
     if (!data?.length) {
-      list.textContent =
-        'لا توجد إصدارات حتى الآن. ارفع أول نسخة من النموذج أعلاه.';
+      list.textContent = 'لا توجد إصدارات حتى الآن.';
       return;
     }
 
@@ -332,25 +311,23 @@
       info.className = 'release-info';
 
       const title = document.createElement('strong');
-      title.textContent = `AURA ${escapeText(r.version)}`;
-
-      // عرض اسم نظيف بدون الرقم أو (1) أو الامتداد
-      const originalFileName = getOriginalFileName(r.file_path);
+      title.textContent = `AURA ${r.version}`;
 
       const meta = document.createElement('small');
+
+      // الاسم المنظف يظهر هنا لجميع الإصدارات
       meta.textContent =
-        `${new Date(r.created_at).toLocaleString('ar')} · ${originalFileName}`;
+        `${new Date(r.created_at).toLocaleString('ar')} · ${getOriginalFileName(r.file_path)}`;
 
       const notes = document.createElement('div');
       notes.className = 'release-notes';
-      notes.textContent = escapeText(r.notes);
+      notes.textContent = r.notes || '';
 
       info.append(title, meta, notes);
 
       const status = document.createElement('span');
       status.className =
         `release-status ${r.published ? 'live' : ''}`;
-
       status.textContent = r.published ? 'منشور' : 'مسودة';
 
       const actions = document.createElement('div');
@@ -358,9 +335,7 @@
 
       const toggle = document.createElement('button');
       toggle.className = 'small-action';
-      toggle.textContent = r.published
-        ? 'إلغاء النشر'
-        : 'نشر الإصدار';
+      toggle.textContent = r.published ? 'إلغاء النشر' : 'نشر الإصدار';
 
       toggle.addEventListener('click', () => {
         setPublished(r.id, !r.published);
@@ -376,6 +351,7 @@
 
       actions.append(toggle, remove);
       item.append(info, status, actions);
+
       list.append(item);
     });
   }
@@ -383,13 +359,13 @@
   // نشر أو إلغاء نشر إصدار
   async function setPublished(id, publish) {
     if (publish) {
-      const { error: first } = await db
+      const { error: unpublishError } = await db
         .from('aura_releases')
         .update({ published: false })
         .eq('published', true);
 
-      if (first) {
-        alert(`تعذر إلغاء نشر الإصدار الحالي: ${first.message}`);
+      if (unpublishError) {
+        alert(`تعذر إلغاء نشر الإصدار الحالي: ${unpublishError.message}`);
         return;
       }
     }
@@ -428,18 +404,16 @@
       .remove([r.file_path]);
 
     if (storageError) {
-      alert(
-        'حُذفت بيانات الإصدار، لكن تعذر حذف الملف من التخزين.'
-      );
+      alert('حُذفت بيانات الإصدار، لكن تعذر حذف الملف من التخزين.');
     }
 
     await loadReleases();
   }
 
-  // تحديث قائمة الإصدارات
+  // تحديث القائمة
   $('refresh-button').addEventListener('click', loadReleases);
 
-  // مراقبة تغيّر جلسة المستخدم
+  // مراقبة الجلسة
   db.auth.onAuthStateChange((_event, session) => {
     if (!session) {
       currentUser = null;
@@ -448,7 +422,5 @@
     }
   });
 
-  // تشغيل لوحة الإدارة
   boot();
-
 })();

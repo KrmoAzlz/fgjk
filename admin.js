@@ -28,27 +28,26 @@
     el.textContent = message;
     el.className = `form-message ${type}`;
   }
+// تنظيف اسم الملف للعرض
+function getOriginalFileName(filePath) {
+  let name = String(filePath || '')
+    .replace(/\\/g, '/')
+    .split('/')
+    .pop()
+    .trim();
 
-  // تنظيف اسم الملف للعرض
-  function getOriginalFileName(filePath) {
-    let name = String(filePath || '')
-      .replace(/\\/g, '/')
-      .split('/')
-      .pop()
-      .trim();
+  // حذف أي أرقام زمنية وشرطة من بداية الاسم
+  name = name.replace(/^\d+-/, '');
 
-    // حذف الرقم الزمني من بداية الاسم
-    name = name.replace(/^\d{10,}-/, '');
+  // حذف أرقام النسخ مثل (1) و(2)
+  name = name.replace(/\s*\(\d+\)/g, '');
 
-    // حذف أرقام النسخ مثل (1) و(2)
-    name = name.replace(/\s*\(\d+\)/g, '');
+  // حذف امتداد الملف
+  name = name.replace(/\.[^.]+$/, '');
 
-    // حذف الامتداد
-    name = name.replace(/\.[^.]+$/, '');
-
-    return name.trim() || 'AURA Setup';
-  }
-
+  return name.trim() || 'AURA Setup';
+}
+  
   // التحقق من صلاحية المدير
   async function verifyAdmin(user) {
     const { data, error } = await db

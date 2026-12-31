@@ -29,10 +29,14 @@
 
   const escapeText = (value) => String(value ?? '');
 
-  // استخراج اسم الملف الأصلي من مسار التخزين
+  // استخراج اسم الملف وتنظيفه للعرض
   function getOriginalFileName(filePath) {
     const storedName = String(filePath || '').split('/').pop();
-    return storedName.replace(/^\d+-/, '');
+
+    return storedName
+      .replace(/^\d+-/, '')
+      .replace(/\s*\(\d+\)(?=\.[^.]+$)/, '')
+      .replace(/\.[^.]+$/, '');
   }
 
   let currentUser = null;
@@ -330,7 +334,7 @@
       const title = document.createElement('strong');
       title.textContent = `AURA ${escapeText(r.version)}`;
 
-      // عرض اسم الملف فقط دون مسار التخزين أو الرقم التلقائي
+      // عرض اسم نظيف بدون الرقم أو (1) أو الامتداد
       const originalFileName = getOriginalFileName(r.file_path);
 
       const meta = document.createElement('small');
@@ -439,7 +443,6 @@
   db.auth.onAuthStateChange((_event, session) => {
     if (!session) {
       currentUser = null;
-
       dashboard.hidden = true;
       loginPanel.hidden = false;
     }

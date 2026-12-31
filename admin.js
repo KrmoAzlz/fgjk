@@ -29,20 +29,24 @@
     el.className = `form-message ${type}`;
   }
 
-  // تنظيف اسم الملف للعرض فقط
+  // تنظيف اسم الملف للعرض
   function getOriginalFileName(filePath) {
-    let name = String(filePath || '').split('/').pop();
+    let name = String(filePath || '')
+      .replace(/\\/g, '/')
+      .split('/')
+      .pop()
+      .trim();
 
-    // إزالة الرقم الزمني في بداية الاسم
-    name = name.replace(/^\d+-/, '');
+    // حذف الرقم الزمني من بداية الاسم
+    name = name.replace(/^\d{10,}-/, '');
 
-    // إزالة أرقام النسخ مثل (1) و(2)
+    // حذف أرقام النسخ مثل (1) و(2)
     name = name.replace(/\s*\(\d+\)/g, '');
 
-    // إزالة امتداد الملف
+    // حذف الامتداد
     name = name.replace(/\.[^.]+$/, '');
 
-    return name.trim();
+    return name.trim() || 'AURA Setup';
   }
 
   // التحقق من صلاحية المدير
@@ -76,14 +80,12 @@
     }
 
     currentUser = user;
-
     loginPanel.hidden = true;
     dashboard.hidden = false;
 
     $('admin-email').textContent = user.email || '';
 
     await loadReleases();
-
     return true;
   }
 
@@ -315,9 +317,11 @@
 
       const meta = document.createElement('small');
 
-      // الاسم المنظف يظهر هنا لجميع الإصدارات
+      // تطبيق التنظيف على اسم كل إصدار
+      const cleanFileName = getOriginalFileName(r.file_path);
+
       meta.textContent =
-        `${new Date(r.created_at).toLocaleString('ar')} · ${getOriginalFileName(r.file_path)}`;
+        `${new Date(r.created_at).toLocaleString('ar')} · ${cleanFileName}`;
 
       const notes = document.createElement('div');
       notes.className = 'release-notes';
@@ -328,6 +332,7 @@
       const status = document.createElement('span');
       status.className =
         `release-status ${r.published ? 'live' : ''}`;
+
       status.textContent = r.published ? 'منشور' : 'مسودة';
 
       const actions = document.createElement('div');
